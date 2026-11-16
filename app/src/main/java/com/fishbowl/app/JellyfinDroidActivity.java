@@ -605,7 +605,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         row1.setTag("setup_step_1");
         progressCard.addView(row1);
 
-        TextView row2 = createSetupCheckItem("2. Extracting Jellyfin Server 12.1.0 ARM64 runtime");
+        TextView row2 = createSetupCheckItem("2. Extracting Jellyfin Server " + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64 runtime");
         row2.setTag("setup_step_2");
         progressCard.addView(row2);
 
@@ -770,7 +770,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
 
             // Update stage rows
             updateSetupStageItem("setup_step_1", "1. Recombining split package archives (asset chunks)", pct >= 35, pct > 0 && pct < 35);
-            updateSetupStageItem("setup_step_2", "2. Extracting Jellyfin Server 12.1.0 ARM64 runtime", pct >= 65, pct >= 35 && pct < 65);
+            updateSetupStageItem("setup_step_2", "2. Extracting Jellyfin Server " + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64 runtime", pct >= 65, pct >= 35 && pct < 65);
             updateSetupStageItem("setup_step_3", "3. Unpacking Microsoft .NET 10 & FFmpeg 7.1.4 transcoder", pct >= 88, pct >= 65 && pct < 88);
             updateSetupStageItem("setup_step_4", "4. Configuring POSIX permissions & system libraries", pct >= 95, pct >= 88 && pct < 95);
             updateSetupStageItem("setup_step_5", "5. Verifying server binaries & readiness", initialized || pct == 100, pct >= 95 && !initialized);
@@ -1042,7 +1042,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         badges.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView jfBadge = new TextView(this);
-        jfBadge.setText("Jellyfin 12.1.0");
+        jfBadge.setText("Jellyfin " + com.termux.BuildConfig.JELLYFIN_VERSION);
         jfBadge.setTextSize(11);
         jfBadge.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         jfBadge.setTextColor(getAccentColor());
@@ -1519,7 +1519,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         serverSpecs.setOrientation(LinearLayout.VERTICAL);
         serverSpecs.setPadding(0, dp(8), 0, dp(10));
         serverSpecs.addView(buildSpecRow("Fishbowl Version", com.termux.BuildConfig.VERSION_NAME));
-        serverSpecs.addView(buildSpecRow("Embedded Jellyfin", "12.1.0 ARM64"));
+        serverSpecs.addView(buildSpecRow("Embedded Jellyfin", (com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64")));
         serverSpecs.addView(buildSpecRow("Local Web UI", "http://127.0.0.1:8096"));
         serverSpecs.addView(buildSpecRow("Network Port", "8096 (HTTP)"));
         serverCard.addView(serverSpecs);
@@ -1766,8 +1766,8 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         LinearLayout specSummary = new LinearLayout(this);
         specSummary.setOrientation(LinearLayout.VERTICAL);
         specSummary.setPadding(0, dp(6), 0, dp(8));
-        specSummary.addView(buildSpecRow("Jellyfin Server Core", "v12.1.0 ARM64"));
-        specSummary.addView(buildSpecRow("Microsoft .NET Runtime", "v10.0.12 Linux Bionic"));
+        specSummary.addView(buildSpecRow("Jellyfin Server Core", ("v" + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64")));
+        specSummary.addView(buildSpecRow("Microsoft .NET Runtime", "v" + com.termux.BuildConfig.DOTNET_VERSION + " Linux Bionic"));
         specSummary.addView(buildSpecRow("FFmpeg Transcoder", "v7.1.4-Jellyfin ARM64"));
         specSummary.addView(buildSpecRow("Database Driver", "SQLite3 (Local)"));
         specSummary.addView(buildSpecRow("Security & TLS Stack", "OpenSSL 3.x System Native"));
@@ -2382,7 +2382,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         StringBuilder diag = new StringBuilder();
         diag.append("Fishbowl Jellyfin Diagnostic Report\n");
         diag.append("App Version: ").append(com.termux.BuildConfig.VERSION_NAME).append(" (Build 101408)\n");
-        diag.append("Jellyfin Core: 12.1.0 ARM64\n");
+        diag.append("Jellyfin Core: " + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64\n");
         diag.append("Device: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n");
         diag.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
         if (controller != null) {
@@ -2592,8 +2592,8 @@ public final class JellyfinDroidActivity extends AppCompatActivity
             runtimeStatusText.setTextColor(Color.parseColor("#FFD54F"));
         } else if (initialized) {
             sb.append("STATUS: INSTALLED & VERIFIED\n");
-            sb.append("• Jellyfin Media Server Core 12.1.0\n");
-            sb.append("• Microsoft .NET 10.0.12 Runtime Engine\n");
+            sb.append("• Jellyfin Media Server Core " + com.termux.BuildConfig.JELLYFIN_VERSION + "\n");
+            sb.append("• Microsoft .NET " + com.termux.BuildConfig.DOTNET_VERSION + " Runtime Engine\n");
             sb.append("• FFmpeg 7.1.4-Jellyfin Transcoder\n");
             sb.append("• OpenSSL & SQLite3 System Libraries\n");
             sb.append("Runtime binaries are fully verified in application storage.");
@@ -2626,7 +2626,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
     private void showReinstallConfirmation() {
         new androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Reinstall Jellyfin Runtime?")
-                .setMessage("This will extract a fresh copy of Jellyfin 12.1.0 and FFmpeg runtime files.\n\nYour existing media libraries, user accounts, database, and configurations will NOT be deleted.")
+                .setMessage("This will extract a fresh copy of Jellyfin " + com.termux.BuildConfig.JELLYFIN_VERSION + " and FFmpeg " + com.termux.BuildConfig.FFMPEG_VERSION + " runtime files.\n\nYour existing media libraries, user accounts, database, and configurations will NOT be deleted.")
                 .setNegativeButton("CANCEL", null)
                 .setPositiveButton("REINSTALL", (dialog, which) -> {
                     Toast.makeText(this, "Beginning clean runtime extraction...", Toast.LENGTH_SHORT).show();
@@ -2674,7 +2674,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         }
 
         updateSetupStageItem("setup_step_1", "1. Recombining split package archives (asset chunks)", percent >= 35, percent > 0 && percent < 35);
-        updateSetupStageItem("setup_step_2", "2. Extracting Jellyfin Server 12.1.0 ARM64 runtime", percent >= 65, percent >= 35 && percent < 65);
+        updateSetupStageItem("setup_step_2", "2. Extracting Jellyfin Server " + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64 runtime", percent >= 65, percent >= 35 && percent < 65);
         updateSetupStageItem("setup_step_3", "3. Unpacking Microsoft .NET 10 & FFmpeg 7.1.4 transcoder", percent >= 88, percent >= 65 && percent < 88);
         updateSetupStageItem("setup_step_4", "4. Configuring POSIX permissions & system libraries", percent >= 95, percent >= 88 && percent < 95);
         updateSetupStageItem("setup_step_5", "5. Verifying server binaries & readiness", percent >= 100, percent >= 95 && percent < 100);

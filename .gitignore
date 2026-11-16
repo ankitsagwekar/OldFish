@@ -40,3 +40,6 @@ Thumbs.db
 
 # Obsidian
 .obsidian/
+
+# Generated runtime payload (tools/runtime/build_payload.py)
+app/src/main/assets/jellyfin-bootstrap.tar.gz.part_*

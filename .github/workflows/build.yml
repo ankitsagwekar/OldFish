@@ -30,13 +30,13 @@ jobs:
       run: ./gradlew downloadBootstraps
 
     - name: Compile Java & Verify
-      run: ./gradlew compileDebugJava
+      run: ./gradlew compileDebugJava -PallowMissingPayload
 
     - name: Run Unit Tests
-      run: ./gradlew test
+      run: ./gradlew test -PallowMissingPayload
 
     - name: Build Debug APK
-      run: ./gradlew assembleDebug
+      run: ./gradlew assembleDebug -PallowMissingPayload
 
     - name: Upload Debug Artifact
       uses: actions/upload-artifact@v7

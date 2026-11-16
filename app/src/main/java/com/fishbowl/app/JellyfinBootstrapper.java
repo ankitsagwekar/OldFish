@@ -25,7 +25,9 @@ import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 public class JellyfinBootstrapper {
 
     private static final String TAG = "JellyfinBootstrapper";
-    private static final String INITIALIZED_MARKER_FILE = ".jellyfin_initialized_v12.1.0";
+    // Tied to the bundled payload: a new payload id forces re-extraction after an APK update.
+    // User data (~/.local/share/jellyfin, ~/.config/jellyfin) lives outside $PREFIX and is kept.
+    private static final String INITIALIZED_MARKER_FILE = ".jellyfin_initialized_" + com.termux.BuildConfig.RUNTIME_PAYLOAD_ID;
     private static final String[] ASSET_PARTS = {
             "jellyfin-bootstrap.tar.gz.part_aa",
             "jellyfin-bootstrap.tar.gz.part_ab",
@@ -87,10 +89,7 @@ public class JellyfinBootstrapper {
             if (marker.exists()) {
                 marker.delete();
             }
-            File legacyMarker = new File(TermuxConstants.TERMUX_FILES_DIR, ".jellyfin_initialized_v10.11.11");
-            if (legacyMarker.exists()) {
-                legacyMarker.delete();
-            }
+            deleteStaleMarkers();
             File prefixDir = TermuxConstants.TERMUX_PREFIX_DIR;
             if (prefixDir.exists()) {
                 deleteRecursively(prefixDir);
@@ -100,6 +99,18 @@ public class JellyfinBootstrapper {
                 cacheTarGz.delete();
             }
             return initializeInternal(context, callback);
+        }
+    }
+
+    /** Removes install markers left by older payloads (e.g. .jellyfin_initialized_v12.1.0). */
+    private static void deleteStaleMarkers() {
+        File[] files = TermuxConstants.TERMUX_FILES_DIR.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            String n = f.getName();
+            if (n.startsWith(".jellyfin_initialized_") && !n.equals(INITIALIZED_MARKER_FILE)) {
+                f.delete();
+            }
         }
     }
 
@@ -296,10 +307,7 @@ public class JellyfinBootstrapper {
             if (marker.exists()) {
                 marker.delete();
             }
-            File legacyMarker = new File(TermuxConstants.TERMUX_FILES_DIR, ".jellyfin_initialized_v10.11.11");
-            if (legacyMarker.exists()) {
-                legacyMarker.delete();
-            }
+            deleteStaleMarkers();
 
             File prefixDir = TermuxConstants.TERMUX_PREFIX_DIR;
             // Purge incomplete or uninitialized prefix directory to guarantee clean slate and avoid EACCES collisions

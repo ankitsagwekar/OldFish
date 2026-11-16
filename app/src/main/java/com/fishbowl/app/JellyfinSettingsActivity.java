@@ -58,7 +58,7 @@ public final class JellyfinSettingsActivity extends AppCompatActivity {
         // Server Category Card
         LinearLayout serverCard = createCard();
         addSectionHeader(serverCard, "SERVER");
-        addBodyText(serverCard, "Fishbowl Version: " + com.termux.BuildConfig.VERSION_NAME + "\nEmbedded Jellyfin: 12.1.0 (Powered by Jellyfin)\nAddress: 127.0.0.1\nPort: 8096");
+        addBodyText(serverCard, "Fishbowl Version: " + com.termux.BuildConfig.VERSION_NAME + "\nEmbedded Jellyfin: " + com.termux.BuildConfig.JELLYFIN_VERSION + " (Powered by Jellyfin)\nAddress: 127.0.0.1\nPort: 8096");
 
         SharedPreferences prefs = getSharedPreferences("jellyfindroid", MODE_PRIVATE);
         Switch auto = new Switch(this);
@@ -129,8 +129,8 @@ public final class JellyfinSettingsActivity extends AppCompatActivity {
         // Installed Packages & Security Transparency Card
         LinearLayout pkgCard = createCard();
         addSectionHeader(pkgCard, "SYSTEM COMPONENTS & SECURITY");
-        addBodyText(pkgCard, "Jellyfin Server: v12.1.0 ARM64\n" +
-                ".NET Runtime: v10.0.12 Linux Bionic\n" +
+        addBodyText(pkgCard, "Jellyfin Server: v" + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64\n" +
+                ".NET Runtime: v" + com.termux.BuildConfig.DOTNET_VERSION + " Linux Bionic\n" +
                 "FFmpeg Transcoder: v7.1.4-Jellyfin ARM64\n" +
                 "Database: SQLite3 (libe_sqlite3.so)\n" +
                 "Security: OpenSSL 3.x Native\n" +

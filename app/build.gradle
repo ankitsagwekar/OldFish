@@ -10,6 +10,15 @@ ext {
     // by replacing $PREFIX since app code is dependant on the variant used to build the APK.
     // Currently supported values are: [ "apt-android-7" "apt-android-5" ]
     packageVariant = System.getenv("TERMUX_PACKAGE_VARIANT") ?: "apt-android-7" // Default: "apt-android-7"
+
+    // Bundled Jellyfin/FFmpeg/.NET versions, written by tools/runtime/build_payload.py.
+    runtimeProps = new Properties()
+    def runtimePropsFile = rootProject.file("runtime.properties")
+    if (runtimePropsFile.exists()) runtimePropsFile.withInputStream { runtimeProps.load(it) }
+
+    // Fishbowl's runtime payload is ARM64-only, so other ABIs only add dead weight (~90 MB).
+    // Override with -PfishbowlAbis=arm64-v8a,armeabi-v7a,x86,x86_64 if ever needed.
+    fishbowlAbis = (project.findProperty("fishbowlAbis") ?: "arm64-v8a").toString().split(",")*.trim()
 }
 
 android {
@@ -45,8 +54,18 @@ android {
         applicationId "com.fishbowl.app"
         minSdkVersion project.properties.minSdkVersion.toInteger()
         targetSdkVersion project.properties.targetSdkVersion.toInteger()
-        versionCode 101408
-        versionName "1.4.6"
+        versionCode 101409
+        versionName "1.4.7"
+
+        def rp = project.ext.runtimeProps
+        buildConfigField "String", "RUNTIME_PAYLOAD_ID", "\"" + rp.getProperty("runtime.payloadId", "jf12.1.0") + "\""
+        buildConfigField "String", "JELLYFIN_VERSION", "\"" + rp.getProperty("runtime.jellyfinVersion", "12.1.0") + "\""
+        buildConfigField "String", "FFMPEG_VERSION", "\"" + rp.getProperty("runtime.ffmpegVersion", "7.1") + "\""
+        buildConfigField "String", "DOTNET_VERSION", "\"" + rp.getProperty("runtime.dotnetVersion", "10.0.12") + "\""
+
+        ndk {
+            abiFilters(*project.ext.fishbowlAbis)
+        }
 
         if (appVersionName) versionName = appVersionName
         validateVersionName(versionName)
@@ -73,7 +92,7 @@ android {
                 enable ((gradle.startParameter.taskNames.any { it.contains("Debug") } && splitAPKsForDebugBuilds == "1") ||
                     (gradle.startParameter.taskNames.any { it.contains("Release") } && splitAPKsForReleaseBuilds == "1"))
                 reset ()
-                include 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a'
+                include(*project.ext.fishbowlAbis)
                 universalApk true
             }
         }
@@ -251,6 +270,20 @@ tasks.matching {
 
 tasks.named("preBuild").configure {
     dependsOn(downloadBootstraps)
+    dependsOn("checkRuntimePayload")
+}
+
+// Fail fast instead of shipping an APK with no Jellyfin runtime inside.
+// Build the payload with: python3 -I tools/runtime/build_payload.py --baseline <old payload>
+task checkRuntimePayload {
+    doLast {
+        def parts = fileTree("src/main/assets") { include "jellyfin-bootstrap.tar.gz.part_*" }.files
+        if (parts.isEmpty() && !project.hasProperty("allowMissingPayload")) {
+            throw new GradleException("No runtime payload in app/src/main/assets. Run tools/runtime/build_payload.py " +
+                "(see UPGRADING.md) or pass -PallowMissingPayload for a UI-only build.")
+        }
+        logger.quiet("Runtime payload: " + parts.size() + " part(s), id=" + project.ext.runtimeProps.getProperty("runtime.payloadId", "?"))
+    }
 }
 
 afterEvaluate {
