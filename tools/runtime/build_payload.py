@@ -62,6 +62,9 @@ DEFAULT_REMOVE = [
     "dotnet-host-9.0",
 ]
 
+# Flags passed by JellyfinController.java when launching the server (keep in sync).
+APP_LAUNCH_FLAGS = ["ffmpeg", "datadir", "configdir", "cachedir", "logdir"]
+
 # Libraries the Android system provides (never shipped in the prefix).
 ANDROID_SYSTEM_LIBS = {
     "libc.so", "libm.so", "libdl.so", "liblog.so", "libandroid.so", "libz.so",
@@ -384,6 +387,13 @@ def main():
     tfm = re.search(r'"tfm"\s*:\s*"net(\d+)', rc)
     if tfm and not dotnet_v.startswith(tfm.group(1) + "."):
         raise SystemExit(f"error: Jellyfin targets net{tfm.group(1)} but bundled runtime is {dotnet_v}")
+    # Command-line flags JellyfinController passes; Termux patches can rename or drop some
+    # (e.g. --nonetchange became --netchange), which makes the server refuse to start.
+    dll = (stage / "lib/jellyfin/jellyfin.dll").read_bytes()
+    bad_flags = [f for f in APP_LAUNCH_FLAGS if f.encode() not in dll]
+    if bad_flags:
+        raise SystemExit(f"error: bundled Jellyfin no longer accepts --{', --'.join(bad_flags)}; "
+                         "update the ProcessBuilder args in JellyfinController.java and APP_LAUNCH_FLAGS")
     missing_libs = check_libs(stage)
     if missing_libs:
         log("   unresolved shared libraries:\n     " + "\n     ".join(missing_libs))

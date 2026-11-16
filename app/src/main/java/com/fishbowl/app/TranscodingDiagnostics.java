@@ -194,7 +194,7 @@ public final class TranscodingDiagnostics {
 
             if (finished && p.exitValue() == 0 && outputFile.exists() && outputFile.length() > 0) {
                 result.success = true;
-                result.ffmpegVersion = "7.1.4-Jellyfin";
+                result.ffmpegVersion = com.termux.BuildConfig.FFMPEG_VERSION + "-Jellyfin";
                 // Parse fps / speed from output log
                 for (String line : outputLog.split("\n")) {
                     if (line.contains("speed=") && line.contains("fps=")) {

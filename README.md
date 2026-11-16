@@ -27,7 +27,7 @@ Fishbowl itself builds on:
 
 ## What's different from Fishbowl v1.4.6
 
-| | Fishbowl v1.4.6 | OldFish v1.4.7 |
+| | Fishbowl v1.4.6 | OldFish v1.4.8 |
 |---|---|---|
 | Jellyfin server + web | 12.1.0 | **12.4** |
 | FFmpeg | 7.1 (never upgraded with Jellyfin 12) | **8.1.3** (jellyfin-ffmpeg) |
@@ -43,7 +43,7 @@ Fishbowl itself builds on:
 
 ## Using the app
 
-1. Install `Fishbowl-v1.4.7-release-universal.apk` on an ARM64 Android device (Android 5.0+, 2 GB RAM minimum, 4 GB+ recommended). It installs over Fishbowl 1.4.x because it uses the same signing key.
+1. Install `Fishbowl-v1.4.8-release-universal.apk` on an ARM64 Android device (Android 5.0+, 2 GB RAM minimum, 4 GB+ recommended). It installs over Fishbowl 1.4.x because it uses the same signing key.
 2. Open the app. On first launch, or after an update, it unpacks the runtime (about 1 GB of free space needed), then starts the server. Wait for **SERVER RUNNING**.
 3. Tap **OPEN JELLYFIN** and run the setup wizard, or connect any Jellyfin client to the **LAN Address** shown on the home screen (for example `http://192.168.1.xxx:8096`).
 

@@ -59,7 +59,7 @@ back up first: Dashboard → Backups, or copy `files/home/.local/share/jellyfin`
 | .NET 10.0.x patch (e.g. 10.0.12 → 10.0.15) | **Do it.** Jellyfin 12.x targets `net10.0`. Patches are security and bug fixes. The builder picks up the latest Termux build. |
 | .NET 11 | **Not worth it yet.** It's an STS release (18-month support, vs LTS for 10). Jellyfin 12.4 isn't built for it, so it would only run through roll-forward, which is untested. Switch when Jellyfin itself moves to `net11.0`; the builder's TFM check will tell you. |
 
-## Upgrades applied in 1.4.7 (vs 1.4.6)
+## Upgrades applied in 1.4.7–1.4.8 (vs 1.4.6)
 
 | Area | 1.4.6 | 1.4.7 |
 | --- | --- | --- |
@@ -71,6 +71,7 @@ back up first: Dashboard → Backups, or copy `files/home/.local/share/jellyfin`
 | APK ABIs | arm64, arm, x86, x86_64 (only arm64 can run Jellyfin) | arm64 only (`-PfishbowlAbis=` to change) |
 | Runtime update after APK upgrade | Never (fixed marker name, stale runtime kept) | Automatic (marker tied to payload id) |
 | Version strings in UI | Hard-coded in ~20 places | From `runtime.properties` → `BuildConfig` |
+| Launch flags | `--nonetchange` (rejected by Termux's Jellyfin 12.4: server won't start) | Removed; detection disabled via `JELLYFIN_DetectNetworkChange=false`. The builder now checks every flag the app passes. |
 | Source build without payload | Silently produced an APK with no server | Fails with a clear message (`-PallowMissingPayload` to override) |
 
 ## Deliberately not changed

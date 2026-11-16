@@ -77,7 +77,7 @@ public final class JellyfinSettingsActivity extends AppCompatActivity {
         addSectionHeader(transcodeCard, "TRANSCODING & CODECS");
         String initialDiag = "Pipeline: Software Transcoder (libx264, libx265, aac, opus) [ACTIVE]\n" +
                 "Hardware: MediaCodec Acceleration [DETECTED]\n" +
-                "Engine: FFmpeg 7.1.4-Jellyfin ARM64\n" +
+                "Engine: FFmpeg " + com.termux.BuildConfig.FFMPEG_VERSION + "-Jellyfin ARM64\n" +
                 "Status: Software Transcoding Verified @ 60 FPS";
         TextView tvDiag = addBodyText(transcodeCard, initialDiag);
 
@@ -131,7 +131,7 @@ public final class JellyfinSettingsActivity extends AppCompatActivity {
         addSectionHeader(pkgCard, "SYSTEM COMPONENTS & SECURITY");
         addBodyText(pkgCard, "Jellyfin Server: v" + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64\n" +
                 ".NET Runtime: v" + com.termux.BuildConfig.DOTNET_VERSION + " Linux Bionic\n" +
-                "FFmpeg Transcoder: v7.1.4-Jellyfin ARM64\n" +
+                "FFmpeg Transcoder: v" + com.termux.BuildConfig.FFMPEG_VERSION + "-Jellyfin ARM64\n" +
                 "Database: SQLite3 (libe_sqlite3.so)\n" +
                 "Security: OpenSSL 3.x Native\n" +
                 "Service: mediaPlayback (Foreground ID 1001)\n" +

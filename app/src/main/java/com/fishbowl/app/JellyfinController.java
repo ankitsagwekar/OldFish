@@ -468,7 +468,6 @@ public class JellyfinController {
             ProcessBuilder pb = new ProcessBuilder(
                     dotnetBin.getAbsolutePath(),
                     jellyfinDll.getAbsolutePath(),
-                    "--nonetchange",
                     "--ffmpeg", ffmpegBin.getAbsolutePath(),
                     "--datadir", dataDir.getAbsolutePath(),
                     "--configdir", configDir.getAbsolutePath(),
@@ -479,6 +478,10 @@ public class JellyfinController {
             // §2: Set required environment variables every time
             Map<String, String> env = pb.environment();
             env.put("HOME", homeDir.getAbsolutePath());
+            // Network-change detection must be off on Android. Termux's Jellyfin build removes the
+            // --nonetchange flag (it defaults to off), so set the config key instead; this works for
+            // both upstream and Termux builds.
+            env.put("JELLYFIN_DetectNetworkChange", "false");
             env.put("DOTNET_ROOT", new File(prefixDir, "lib/dotnet").getAbsolutePath());
             String existingPath = env.getOrDefault("PATH", "");
             env.put("PATH", new File(prefixDir, "lib/dotnet").getAbsolutePath()

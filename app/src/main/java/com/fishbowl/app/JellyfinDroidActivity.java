@@ -609,7 +609,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         row2.setTag("setup_step_2");
         progressCard.addView(row2);
 
-        TextView row3 = createSetupCheckItem("3. Unpacking Microsoft .NET 10 & FFmpeg 7.1.4 transcoder");
+        TextView row3 = createSetupCheckItem("3. Unpacking Microsoft .NET " + com.termux.BuildConfig.DOTNET_VERSION + " & FFmpeg " + com.termux.BuildConfig.FFMPEG_VERSION + " transcoder");
         row3.setTag("setup_step_3");
         progressCard.addView(row3);
 
@@ -771,7 +771,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
             // Update stage rows
             updateSetupStageItem("setup_step_1", "1. Recombining split package archives (asset chunks)", pct >= 35, pct > 0 && pct < 35);
             updateSetupStageItem("setup_step_2", "2. Extracting Jellyfin Server " + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64 runtime", pct >= 65, pct >= 35 && pct < 65);
-            updateSetupStageItem("setup_step_3", "3. Unpacking Microsoft .NET 10 & FFmpeg 7.1.4 transcoder", pct >= 88, pct >= 65 && pct < 88);
+            updateSetupStageItem("setup_step_3", "3. Unpacking Microsoft .NET " + com.termux.BuildConfig.DOTNET_VERSION + " & FFmpeg " + com.termux.BuildConfig.FFMPEG_VERSION + " transcoder", pct >= 88, pct >= 65 && pct < 88);
             updateSetupStageItem("setup_step_4", "4. Configuring POSIX permissions & system libraries", pct >= 95, pct >= 88 && pct < 95);
             updateSetupStageItem("setup_step_5", "5. Verifying server binaries & readiness", initialized || pct == 100, pct >= 95 && !initialized);
         }
@@ -1686,7 +1686,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         transcodeSpecs.setPadding(0, dp(8), 0, dp(8));
         transcodeSpecs.addView(buildSpecRow("Software Transcoder", "libx264, libx265, aac, opus"));
         transcodeSpecs.addView(buildSpecRow("Hardware Codecs", "MediaCodec Detected"));
-        transcodeSpecs.addView(buildSpecRow("FFmpeg Binary", "7.1.4-Jellyfin ARM64"));
+        transcodeSpecs.addView(buildSpecRow("FFmpeg Binary", (com.termux.BuildConfig.FFMPEG_VERSION + "-Jellyfin ARM64")));
         transcodeSpecs.addView(buildSpecRow("Active Pipeline", "Software (Verified @ 60 FPS)"));
         transcodeContent.addView(transcodeSpecs);
 
@@ -1768,7 +1768,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
         specSummary.setPadding(0, dp(6), 0, dp(8));
         specSummary.addView(buildSpecRow("Jellyfin Server Core", ("v" + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64")));
         specSummary.addView(buildSpecRow("Microsoft .NET Runtime", "v" + com.termux.BuildConfig.DOTNET_VERSION + " Linux Bionic"));
-        specSummary.addView(buildSpecRow("FFmpeg Transcoder", "v7.1.4-Jellyfin ARM64"));
+        specSummary.addView(buildSpecRow("FFmpeg Transcoder", ("v" + com.termux.BuildConfig.FFMPEG_VERSION + "-Jellyfin ARM64")));
         specSummary.addView(buildSpecRow("Database Driver", "SQLite3 (Local)"));
         specSummary.addView(buildSpecRow("Security & TLS Stack", "OpenSSL 3.x System Native"));
         specSummary.addView(buildSpecRow("Process Isolation", "Android Sandboxed UID"));
@@ -2594,7 +2594,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
             sb.append("STATUS: INSTALLED & VERIFIED\n");
             sb.append("• Jellyfin Media Server Core " + com.termux.BuildConfig.JELLYFIN_VERSION + "\n");
             sb.append("• Microsoft .NET " + com.termux.BuildConfig.DOTNET_VERSION + " Runtime Engine\n");
-            sb.append("• FFmpeg 7.1.4-Jellyfin Transcoder\n");
+            sb.append("• FFmpeg " + com.termux.BuildConfig.FFMPEG_VERSION + "-Jellyfin Transcoder\n");
             sb.append("• OpenSSL & SQLite3 System Libraries\n");
             sb.append("Runtime binaries are fully verified in application storage.");
             runtimeStatusText.setTextColor(Color.parseColor("#81C784"));
@@ -2675,7 +2675,7 @@ public final class JellyfinDroidActivity extends AppCompatActivity
 
         updateSetupStageItem("setup_step_1", "1. Recombining split package archives (asset chunks)", percent >= 35, percent > 0 && percent < 35);
         updateSetupStageItem("setup_step_2", "2. Extracting Jellyfin Server " + com.termux.BuildConfig.JELLYFIN_VERSION + " ARM64 runtime", percent >= 65, percent >= 35 && percent < 65);
-        updateSetupStageItem("setup_step_3", "3. Unpacking Microsoft .NET 10 & FFmpeg 7.1.4 transcoder", percent >= 88, percent >= 65 && percent < 88);
+        updateSetupStageItem("setup_step_3", "3. Unpacking Microsoft .NET " + com.termux.BuildConfig.DOTNET_VERSION + " & FFmpeg " + com.termux.BuildConfig.FFMPEG_VERSION + " transcoder", percent >= 88, percent >= 65 && percent < 88);
         updateSetupStageItem("setup_step_4", "4. Configuring POSIX permissions & system libraries", percent >= 95, percent >= 88 && percent < 95);
         updateSetupStageItem("setup_step_5", "5. Verifying server binaries & readiness", percent >= 100, percent >= 95 && percent < 100);
 
