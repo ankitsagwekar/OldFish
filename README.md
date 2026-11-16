@@ -1,285 +1,164 @@
-# Fishbowl
+# OldFish
 
-An unofficial standalone server host and launcher for Jellyfin on Android (ARM64).
+A fork of **[Fishbowl](https://github.com/Suz41/Fishbowl)** v1.4.6 that runs the Jellyfin Media Server natively on Android (ARM64). This fork adds tooling to swap in newer Jellyfin, FFmpeg and .NET releases and package a new APK.
 
-[![Release](https://img.shields.io/badge/Release-v1.4.6-blue.svg)](https://github.com/Suz41/Fishbowl/releases/tag/v1.4.6)
-[![Jellyfin Core](https://img.shields.io/badge/Jellyfin%20Core-12.1.0-purple.svg)](https://jellyfin.org)
-[![Runtime](https://img.shields.io/badge/.NET-10.0%20ARM64-512BD4.svg)](https://dotnet.microsoft.com)
-[![Platform](https://img.shields.io/badge/Android-5.0%2B%20(ARM64)-3DDC84.svg?logo=android&logoColor=white)](https://android.com)
+[![Base](https://img.shields.io/badge/Based%20on-Fishbowl%20v1.4.6-blue.svg)](https://github.com/Suz41/Fishbowl/tree/v1.4.6)
+[![Jellyfin](https://img.shields.io/badge/Jellyfin-12.4-purple.svg)](https://jellyfin.org)
+[![FFmpeg](https://img.shields.io/badge/jellyfin--ffmpeg-8.1.3-green.svg)](https://github.com/jellyfin/jellyfin-ffmpeg)
+[![.NET](https://img.shields.io/badge/.NET-10.0.15-512BD4.svg)](https://dotnet.microsoft.com)
+[![Platform](https://img.shields.io/badge/Android-5.0%2B%20(ARM64)-3DDC84.svg)](https://android.com)
 [![License](https://img.shields.io/badge/License-GPLv3-yellow.svg)](LICENSE.md)
-[![Privacy](https://img.shields.io/badge/Telemetry-0%25%20(100%25%20Local)-success.svg)](#permissions--privacy)
+
+---
+
+## Credits
+
+All of the app itself (UI, server lifecycle, bootstrapper, storage handling, diagnostics) is the work of **[Suz41](https://github.com/Suz41)**, the author of [Fishbowl](https://github.com/Suz41/Fishbowl). OldFish only adds the update/repackaging tooling and the fixes listed below. Thank you for building and open-sourcing it.
+
+Fishbowl itself builds on:
+- **[Termux](https://github.com/termux/termux-app)**: the app framework, plus the [termux-packages](https://github.com/termux/termux-packages) Android builds of Jellyfin, jellyfin-ffmpeg, .NET and every native library in the runtime.
+- **[Jellyfin](https://github.com/jellyfin)**: the server, the web client and the FFmpeg fork.
+- **[.NET](https://github.com/dotnet/dotnet)** by Microsoft and the .NET Foundation.
 
 > [!IMPORTANT]
-> **Disclaimer & Community Notice:**
-> Fishbowl is an independent, unofficial community project and is **not affiliated with, maintained by, or endorsed by the official Jellyfin project or its core developers**. This project was built using an independent vibe-coding workflow with agentic AI assistants.
-> - **Upstream Protection:** **Please do not contact, bother, or submit bug reports to the official Jellyfin developers, forums, or issue trackers for issues with Fishbowl.** All bug reports and questions must be directed exclusively to this repository's [GitHub Issues](https://github.com/Suz41/Fishbowl/issues).
-> - **Security, Transparency & Voluntary Use:** Nobody is forced or pressured to download or install this application. We recognize that because this is a vibe-coded project, security-conscious users may have questions or concerns. The entire project is 100% open-source with full transparency, zero trackers, and zero telemetry. You are freely welcome and encouraged to inspect, decompile, audit the code and network traffic, or test the APK in an isolated environment.
-> - **Self-Build Verification:** You do not have to trust pre-compiled release binaries. All build scripts are open and reproducible; you can build your own APK directly from source using `./gradlew assembleRelease`.
-> - **Mobile Hardware Expectations:** Smartphones and TV boxes are not rackmount servers. Continuous high-bitrate video transcoding generates heat and consumes battery. For 24/7 reliability, prioritize Direct Play/Stream and ensure proper device ventilation.
-> - **Provided "As-Is":** Distributed freely under the GPLv3 license for personal experimentation and home lab use without commercial warranties or service-level agreements.
-
-Fishbowl runs the full **Jellyfin Media Server (v12.1.0)** natively on your Android device (**ARM64**). It transforms any spare Android phone, tablet, or TV box into a dedicated, low-power home streaming server without requiring root access, Docker, or external PC hardware.
+> OldFish and Fishbowl are unofficial community projects, **not affiliated with or endorsed by Jellyfin, Termux or Microsoft**. Please don't report problems with this build to the Jellyfin developers, the Termux developers or the original Fishbowl author. Open an issue in this repository instead.
 
 ---
 
-## Quick Start (3 Steps)
+## What's different from Fishbowl v1.4.6
 
-1. **Download & Install:**
-   Grab the latest [Fishbowl-v1.4.6-release-universal.apk](https://github.com/Suz41/Fishbowl/releases/tag/v1.4.6) and install it on your ARM64 Android device.
-2. **Launch & Start:**
-   Open **Fishbowl**. The server auto-starts in the background. When the status badge turns green (**SERVER RUNNING**), tap **OPEN JELLYFIN**.
-3. **Connect & Stream:**
-   Connect any official Jellyfin client (TV, phone, browser) on your Wi-Fi using the **LAN Address** displayed on your home screen (e.g. `http://192.168.1.xxx:8096`).
-
----
-
-## Preview & Interface
-
-<p align="center">
-  <img src="docs/screenshots/01_home_screen.png" width="30%" alt="Home Screen" />
-  &nbsp;
-  <img src="docs/screenshots/02_logs_tab.png" width="30%" alt="Logs Console" />
-  &nbsp;
-  <img src="docs/screenshots/03_settings_tab.png" width="30%" alt="Settings & Diagnostics" />
-</p>
+| | Fishbowl v1.4.6 | OldFish v1.4.7 |
+|---|---|---|
+| Jellyfin server + web | 12.1.0 | **12.4** |
+| FFmpeg | 7.1 (never upgraded with Jellyfin 12) | **8.1.3** (jellyfin-ffmpeg) |
+| .NET / ASP.NET Core | 10.0.12, plus an unused .NET 9 SDK and runtime | **10.0.15** only |
+| Native libraries | — | about 40 security and bug-fix updates (OpenSSL, zlib, SQLite, libxml2, ICU…) |
+| APK size | 338 MB | **197 MB** (ARM64 only, dead weight removed) |
+| After installing a new APK | Old runtime kept (install marker had the version hardcoded) | Runtime is **replaced automatically**; your data is kept |
+| Version strings in the app | Hardcoded in about 20 places | Generated from `runtime.properties` |
+| Building from source | Silently produced an APK with no server inside | Stops with a clear error |
+| Symlinks pointing to `/data/data/com.termux/...` | Broken on device | Rewritten as relative links |
 
 ---
 
-## Table of Contents
+## Using the app
 
-- [Quick Start (3 Steps)](#quick-start-3-steps)
-- [Key Features](#key-features)
-- [Client Compatibility](#client-compatibility)
-- [Storage & Media Setup](#storage--media-setup)
-- [Background Resilience](#background-resilience)
-- [System Architecture](#system-architecture)
-- [Permissions & Privacy](#permissions--privacy)
-- [Directory Structure](#directory-structure)
-- [Building From Source](#building-from-source)
-- [Troubleshooting & FAQ](#troubleshooting--faq)
-- [Disclosures & License](#disclosures--license)
+1. Install `Fishbowl-v1.4.7-release-universal.apk` on an ARM64 Android device (Android 5.0+, 2 GB RAM minimum, 4 GB+ recommended). It installs over Fishbowl 1.4.x because it uses the same signing key.
+2. Open the app. On first launch, or after an update, it unpacks the runtime (about 1 GB of free space needed), then starts the server. Wait for **SERVER RUNNING**.
+3. Tap **OPEN JELLYFIN** and run the setup wizard, or connect any Jellyfin client to the **LAN Address** shown on the home screen (for example `http://192.168.1.xxx:8096`).
 
----
+**Before upgrading an existing install, back up your data.** Jellyfin 12.4 updates its database the first time it starts. Use Dashboard → Backups, or copy `files/home/.local/share/jellyfin`.
 
-## Key Features
+**Media folders:**
+- Internal storage works directly once you grant *All-Files Access*: `/storage/emulated/0/Movies`, `/Music`, `/Download`.
+- On USB OTG or SD cards, Android 11+ blocks access outside the app's own folder. Put media in `/storage/<UUID>/Android/data/com.fishbowl.app/files` and use **Settings → Manage Media Storage & Folders → COPY PATH FOR JELLYFIN**.
 
-### Server Engine
-- **Jellyfin 12.1.0 Core:** Direct POSIX execution on Android Bionic C runtime (`libc.so`) without virtualization or containers.
-- **Embedded .NET 10 Host:** High-throughput JIT execution powered by Microsoft .NET 10.0.12 (Linux Bionic ARM64).
-- **Jellyfin-FFmpeg Engine:** Native mobile FFmpeg binary supporting on-the-fly transcoding, audio remuxing, and HLS streaming.
-- **SQLite3 Database Engine:** Local low-latency database storage (`libe_sqlite3.so`) for library indexes, user states, and metadata.
-- **Port Conflict & Health Guard:** Active socket loopback probing (`isPortListening`) and strict verification of public Jellyfin system endpoints (`/system/info/public` and `/health`) to prevent false-positive reconciles, startup staging hangs, and Emby port 8096 collisions.
-- **Hardened Bootstrap Extraction:** Proactive write permission enforcement (`setWritable`) and destination unlinking eliminates Android `EACCES (Permission denied)` errors during clean installs.
+**Keeping it running:** set battery optimisation to *Unrestricted* (`Apps → Fishbowl → Battery`). OEM skins like MIUI, OneUI and OriginOS kill background apps aggressively otherwise. For 24/7 use, prefer Direct Play over transcoding and keep the device ventilated.
 
-### User Interface & Diagnostics
-- **Comprehensive Error Diagnoser:** Real-time root-cause analysis that identifies the exact cause of any runtime failure (port collision, SELinux block, EF Core migration hang, or corrupted extraction) with actionable recovery guidance.
-- **Button Rate Limiting & Pressed State Feedback:** Primary actions (`START SERVER`, `STOP SERVER`, `RESTART SERVER`) enforce active lockouts and immediate visual state transitions (`SERVER STARTING...`, `SERVER RUNNING`, `STOPPING...`) to prevent duplicate service invocations.
-- **Auto-Scrolling Log Terminal:** Real-time log terminal and Serilog viewers maintain persistent auto-scroll lock to the latest execution events.
-- **Live System Permissions & Privileges:** Real-time detection badges for All-Files Access, Battery Optimization Exemption, and Notifications with one-tap deep links.
-- **Collapsible Settings Drawers:** Clean accordion drawers (`▼` / `▲`) for Transcoding & Hardware Codecs and System Components & Security to minimize visual clutter.
-- **Clear Cache Alert Styling:** Distinct alert red trigger for cache cleanup.
-- **Interactive Setup & Extraction Overlay:** Dedicated onboarding overlay with real-time percentage progress (0% to 100%), five-stage checklist, and live log stream during initial runtime extraction or reinstallations.
-- **Zero-Crash Resilient Architecture:** Pre-cached tab navigation (Home, Logs, Settings) eliminates fragment recreation crashes and state loss.
-- **On-Disk Serilog Log Reader:** Dedicated `DISK LOG` / `CONSOLE` toggle and `COPY` button on both the home dashboard and full-screen Logs viewer to inspect internal Jellyfin logs directly from disk.
-- **Throttled Log Queue:** Thread-safe UI log buffer eliminates main thread looper congestion and ANRs during high-volume server operations.
-- **Safe Background Minimization:** Back-press safely moves application to background (`moveTaskToBack`) without terminating or restarting the active server session.
-- **Automatic Auto-Start:** Server lifecycle begins immediately on app launch without manual intervention.
-- **Material 3 Pixel UI:** OLED pure dark mode (`#121316`) with tactile spring animations on all touch targets.
-- **Live Lifecycle Pipeline:** Step-by-step progress tracking (`STARTING_RUNTIME` -> `LAUNCHING_SERVER` -> `WAITING_FOR_SERVER` -> `READY`).
-- **Network Address Hub:** Instant local loopback, Wi-Fi LAN IP, and Tailscale VPN CGNAT (`100.x.x.x`) IP resolution with locked display and one-tap `COPY IP` buttons.
-- **Dedicated Diagnostics:** Real-time software and hardware transcoding test suite in Settings.
-- **Community Links:** Direct links to the Fishbowl GitHub repository and issue tracker in the About drawer.
+**Privacy:** no trackers, analytics or telemetry. Everything runs locally.
+
+The original [Fishbowl README](https://github.com/Suz41/Fishbowl/blob/v1.4.6/README.md) has full feature, architecture and troubleshooting details. All of it still applies.
 
 ---
 
-## Client Compatibility
+## Building the APK
 
-Stream to any standard Jellyfin client across your local network:
+### 1. Set up the build machine (Linux x86_64)
 
-| Client App | Platforms | Playback Capabilities |
-| :--- | :--- | :--- |
-| **Jellyfin Android TV** | Google TV, FireStick, Shield TV, Mi Box | 4K HDR, HEVC, Dolby Vision, Direct Play |
-| **Jellyfin Mobile** | Android Smartphones & Tablets | Gestures, Background Audio, Casting |
-| **Jellyfin iOS** | iPhone, iPad | Native Player, HLS Streaming, AirPlay |
-| **Web Browser** | Chrome, Firefox, Safari, Edge, Brave | HTML5 Player, Administrative Dashboard |
-| **Roku Client** | Roku Streaming Sticks, Roku Smart TVs | Direct Play, Remuxing |
-| **Swiftfin & Infuse** | Apple TV, macOS, iOS | Native Metal Decoding, Subtitle Sync |
-| **Kodi Integration** | Windows, Linux, LibreELEC, Raspberry Pi | Jellyfin for Kodi Addon / Direct Path |
+These steps were tested on Ubuntu-style Linux. You need about 6 GB of disk space: roughly 2.5 GB for the SDK and NDK, the rest for build files.
 
----
-
-## Storage & Media Setup
-
-Jellyfin runs as a native Linux process (`dotnet jellyfin.dll`) and requires standard POSIX paths (`/storage/...`) to index and stream media.
-
-### Consolidated Media Storage & Folders (Option A)
-The storage manager (**Settings ➔ Manage Media Storage & Folders**) provides a consolidated interface for browsing, validating, and selecting media directories:
-- **Active Path Card:** Displays your currently selected folder with live verification status and media item counts. Includes an interactive `[ ENTER PATH ]` dialog to type or paste any internal, SD card, USB OTG, or symlink directory.
-- **Empty Library Prevention:** Pre-flight checks intercept `[ COPY PATH FOR JELLYFIN ]`:
-  - **Missing Directory:** Warns that the path does not exist on disk.
-  - **SELinux Block:** Alerts if Android SELinux restricts native read access and provides a 1-tap `[ SWITCH & COPY APP DATA ]` redirect.
-  - **Empty Folder:** Alerts if 0 media files are detected, advising you to add media files before scanning in Jellyfin to prevent empty libraries.
-
-### Option 1: Internal Storage (Recommended)
-Grant **All-Files Access** when prompted. You can immediately point Jellyfin libraries to your standard internal folders using the quick chips:
-- `/storage/emulated/0/Movies`
-- `/storage/emulated/0/Music`
-- `/storage/emulated/0/Download`
-
-### Option 2: USB OTG & MicroSD Drives (Guaranteed POSIX)
-Due to Android SELinux boundaries on Android 11 through 16, non-root Linux binaries cannot read the raw root of external drives. Fishbowl automatically creates and exposes the guaranteed app directory on external storage:
-- `/storage/<UUID>/Android/data/com.fishbowl.app/files`
-
-**How to use external media:**
-1. Move your movies and music into the guaranteed path above on your external drive.
-2. In Fishbowl, go to **Settings ➔ Manage Media Storage & Folders**.
-3. Tap the **[ App Data (Guaranteed) ]** chip on your external drive card.
-4. Tap **COPY PATH FOR JELLYFIN**.
-5. Paste the path into the Jellyfin Web UI when adding your media library.
-
-### Option 3: Document Tree Browser & Custom Path Input
-- **`[ BROWSE (SAF) ]`:** Native Android Storage Access Framework document tree picker that resolves selected tree URIs to their physical filesystem POSIX mount points.
-- **`[ ENTER PATH ]`:** Custom path dialog allows direct input of any directory with real-time path verification.
-
----
-
-## Background Resilience
-
-- **Foreground Service:** Runs `JellyfinServerService` with `foregroundServiceType="mediaPlayback"` and ongoing notification (ID `1001`) to protect the process from OS memory management.
-- **CPU WakeLock:** Maintains an active `PARTIAL_WAKE_LOCK` with auto-timeout safeguards so media streaming continues with the screen turned off.
-- **Battery Optimization Exemption:** Prompts for battery unrestricted mode to prevent OEM task killers (Vivo, Xiaomi, Samsung, Huawei) from terminating the background server.
-- **State Hydration:** Asynchronously syncs server lifecycle state instantly on app resume.
-
----
-
-## System Architecture
-
-```
-+-------------------------------------------------------------------------+
-|                           Android User Space                            |
-|                                                                         |
-|  +-------------------------------------------------------------------+  |
-|  |                     Fishbowl UI Shell                           |  |
-|  |   JellyfinDroidActivity (3-Tab Pixel UI / Home / Logs / Settings)  |  |
-|  |   JellyfinWebActivity   (Hardware-Accelerated WebView Client)     |  |
-|  |   JellyfinStorageActivity (SAF Document Tree File Bridge)         |  |
-|  +-------------------------------------------------------------------+  |
-|                                  |                                      |
-|  +-------------------------------------------------------------------+  |
-|  |                    Lifecycle & Service Layer                      |  |
-|  |   JellyfinController    (State Machine: STARTING -> READY)        |  |
-|  |   JellyfinServerService (Foreground Service / Ongoing Notification)| |
-|  |   JellyfinBootstrapper  (Asset Extraction & Dynamic DNS Setup)    |  |
-|  +-------------------------------------------------------------------+  |
-|                                  |                                      |
-|  +-------------------------------------------------------------------+  |
-|  |                     Native Subsystem (POSIX)                      |  |
-|  |   .NET 10 Host (dotnet) ---> Jellyfin.Server.dll (12.1.0)         |  |
-|  |   Jellyfin-FFmpeg Engine ---> Hardware Transcoding / HLS Remux     |  |
-|  |   libe_sqlite3.so Engine ---> Database Storage (~/.local/share)   |  |
-|  |   libfontconfig / libfreetype ---> Subtitle Burn-In Engine        |  |
-|  +-------------------------------------------------------------------+  |
-|                                                                         |
-+-------------------------------------------------------------------------+
-```
-
----
-
-## Permissions & Privacy
-
-Fishbowl operates entirely within standard Android OS sandboxing rules:
-
-| Permission | Purpose |
-| :--- | :--- |
-| `FOREGROUND_SERVICE` | Keeps server process active in background |
-| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Android 14+ background media streaming classification |
-| `WAKE_LOCK` | Prevents CPU sleep during playback when screen is off |
-| `INTERNET` & `ACCESS_NETWORK_STATE` | Manages LAN and local socket connections |
-| `MANAGE_EXTERNAL_STORAGE` | Grants access to local movie and music files |
-
-**Privacy Guarantee:**
-- 0 Remote Trackers
-- 0 Analytics SDKs
-- 0 Telemetry Sockets
-- 100% Local Processing
-
----
-
-## Directory Structure
-
-All persistent server state is stored within the application sandboxed directory:
-
-| Type | Path | Description |
-| :--- | :--- | :--- |
-| **System Prefix** | `/data/data/com.fishbowl.app/files/usr` | Native binaries, Dotnet runtime, and libraries |
-| **Data (`--datadir`)** | `/data/data/com.fishbowl.app/files/home/.local/share/jellyfin` | Database (`jellyfin.db`), accounts, and watch history (preserved across updates) |
-| **Config (`--configdir`)** | `/data/data/com.fishbowl.app/files/home/.config/jellyfin` | Server XML configuration (`system.xml`, `network.xml`) |
-| **Cache (`--cachedir`)** | `/data/data/com.fishbowl.app/files/home/.cache/jellyfin` | Image thumbnails and transcode buffers |
-| **Logs (`--logdir`)** | `/data/data/com.fishbowl.app/files/home/.local/share/jellyfin/log` | Native server logs |
-
----
-
-## Building From Source
-
-### Prerequisites
-- Windows 10/11, macOS, or Linux
-- OpenJDK 17 or OpenJDK 21
-- Android SDK (API 28+) and NDK (r25+)
-- Gradle (wrapper included)
-
-### Build Commands
+**System packages:**
 ```bash
-# Clone the repository
-git clone https://github.com/Suz41/Fishbowl.git
-cd Fishbowl
-
-# Build Debug APK
-./gradlew assembleDebug
-
-# Build Universal Release APK
-./gradlew assembleRelease
+sudo apt install git curl unzip python3 binutils
 ```
-Generated APKs will be located in `app/build/outputs/apk/release/` and `app/build/outputs/apk/debug/`.
+`binutils` provides `readelf`, which checks that the bundled native libraries resolve. Python must be 3.10 or newer; 3.14+ can also unpack `.zst`-compressed packages.
+
+**JDK 17** (installed under your home directory, no root needed):
+```bash
+mkdir -p ~/Android && cd ~/Android
+curl -L -o jdk.tar.gz "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse"
+tar -xzf jdk.tar.gz && rm jdk.tar.gz && mv jdk-17* jdk17
+```
+
+**Android command-line tools.** Get the current zip name from <https://developer.android.com/studio#command-line-tools-only>:
+```bash
+cd ~/Android
+curl -L -o clt.zip https://dl.google.com/android/repository/commandlinetools-linux-<VERSION>_latest.zip
+mkdir -p sdk/cmdline-tools && unzip -q clt.zip -d sdk/cmdline-tools
+mv sdk/cmdline-tools/cmdline-tools sdk/cmdline-tools/latest && rm clt.zip
+```
+
+**SDK packages.** `sdkmanager --licenses` shows Google's Android SDK license; read it and accept it yourself:
+```bash
+export JAVA_HOME=~/Android/jdk17 ANDROID_HOME=~/Android/sdk
+~/Android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses
+```
+```bash
+~/Android/sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;29.0.14206865"
+```
+
+`tools/build-apk.sh` uses `~/Android/jdk17` and `~/Android/sdk` by default. Set `JAVA_HOME` and `ANDROID_HOME` to use other locations.
+
+### 2. Get the code and the baseline runtime
+
+The Jellyfin/.NET/FFmpeg runtime is too large for git. The builder starts from the runtime inside the official Fishbowl v1.4.6 APK and upgrades it:
+
+```bash
+mkdir -p ~/OldFish && cd ~/OldFish
+git clone https://github.com/ankitsagwekar/OldFish.git Fishbowl
+mkdir baseline && cd baseline
+curl -LO https://github.com/Suz41/Fishbowl/releases/download/v1.4.6/Fishbowl-v1.4.6-release-universal.apk
+unzip -q Fishbowl-v1.4.6-release-universal.apk 'assets/jellyfin-bootstrap*' -d apk
+cat apk/assets/jellyfin-bootstrap.tar.gz.part_* > jellyfin-bootstrap-v1.4.6.tar.gz
+```
+The APK's SHA-256 should be `d9f9af398d988afbf6483e8196f0226b8b90cf0c7557b566537bf20d05e8a930`.
+
+### 3. Build
+
+```bash
+cd ~/OldFish/Fishbowl
+tools/build-apk.sh
+```
+
+The script takes about 3 minutes on the first run. It:
+1. Pulls the newest Termux Android builds of `jellyfin-server`, `jellyfin-ffmpeg`, `.NET 10` and their dependencies, and checks every download's SHA-256.
+2. Removes unused parts of the runtime, fixes broken symlinks, and checks that every native library resolves.
+3. Writes the runtime into `app/src/main/assets/` and the bundled versions into `runtime.properties`.
+4. Runs `./gradlew assembleRelease`.
+
+The output is `app/build/outputs/apk/release/Fishbowl-v<version>-release-universal.apk`. A summary of what changed is in `build/runtime/payload-manifest.txt`.
+
+### 4. Releasing a newer version later
+
+When Termux publishes newer Jellyfin, FFmpeg or .NET builds:
+1. Bump `versionCode` (it must increase) and `versionName` in `app/build.gradle`.
+2. Run `tools/build-apk.sh` again.
+3. Commit the updated `runtime.properties`.
+
+See **[UPGRADING.md](UPGRADING.md)** for builder options (`--upgrade-all`, `--extra`, `--keep`, `--no-slim`), the .NET version policy, and what was deliberately left unchanged. In short: `.NET 10.x` patches are worth taking, `.NET 11` isn't until Jellyfin targets it, and `targetSdkVersion` must stay at 28.
+
+### Other builds
+
+```bash
+./gradlew assembleDebug -PallowMissingPayload
+```
+This is a UI-only debug build with no server inside, used by CI. Add `-PfishbowlAbis=arm64-v8a,armeabi-v7a` to include more CPU architectures.
 
 ---
 
-## Troubleshooting & FAQ
+## Directory layout on the device
 
-#### Q: Server stops when I lock my phone or switch apps?
-**A:** Set battery optimization to **Unrestricted** in Android Settings (`Apps ➔ Fishbowl ➔ Battery ➔ Unrestricted`). OEM skins (MIUI, HyperOS, OriginOS, OneUI) may terminate background tasks aggressively if this is not set.
-
-#### Q: How do I access Jellyfin from other devices on my network?
-**A:** Open Fishbowl, copy the **LAN Address** shown on your home screen (e.g. `http://192.168.1.xxx:8096`), and enter that URL into any browser or Jellyfin app on any device connected to the same Wi-Fi.
-
-#### Q: Why can't Jellyfin read my USB drive root folder directly?
-**A:** Android 11+ kernel SELinux policies block non-root Linux binaries from accessing arbitrary external root mounts. Android explicitly allows access to the app's package directory on the drive (`/storage/<UUID>/Android/data/com.fishbowl.app/files`). Move media there and use the one-tap **COPY PATH** button in Fishbowl Storage settings.
-
-#### Q: Why is my Jellyfin media library empty after adding a folder?
-**A:** There are two common causes:
-1. **SELinux Permissions on External Drives:** On Android 11 through 16, native processes cannot read arbitrary paths on external drives (e.g. `/storage/XXXX-XXXX/Movies`). To prevent empty libraries, move your media to the guaranteed POSIX app directory (`/storage/<UUID>/Android/data/com.fishbowl.app/files`) which is 100% readable by Jellyfin's Linux engine.
-2. **Empty Folders or Unsupported File Formats:** If the selected directory contains 0 detected media files, Jellyfin's scanner will find nothing. In Fishbowl, go to **Settings ➔ Manage Media Storage & Folders** to verify your path before copying. Fishbowl will warn you if 0 media files are found or if SELinux blocks read access.
-
-#### Q: How do I update Fishbowl without losing my libraries or watch history?
-**A:** Install updated APKs over your existing installation. All database files and configurations are stored in `--datadir` (`~/.local/share/jellyfin`) and survive APK upgrades.
+| Path | Contents |
+|---|---|
+| `/data/data/com.fishbowl.app/files/usr` | Runtime: Jellyfin, .NET, FFmpeg, native libraries. Replaced on update. |
+| `.../files/home/.local/share/jellyfin` | Database, users, watch history. **Kept across updates.** |
+| `.../files/home/.config/jellyfin` | Server configuration. **Kept across updates.** |
+| `.../files/home/.cache/jellyfin` | Thumbnails and transcode cache |
 
 ---
 
-## Disclosures & License
+## License
 
-### Unofficial Community Project & Upstream Notice
-- **Not an Official Jellyfin Product:** Fishbowl is an independent, unofficial launcher and container environment. It is not affiliated with, endorsed by, maintained by, or supported by the official Jellyfin project or its development team.
-- **Do Not Contact Official Jellyfin Developers:** Please **do not contact, trouble, or open bug reports with the official Jellyfin developers, Discord, or community forums** regarding Fishbowl crashes, packaging errors, or port issues. All bug reports and feature requests must be opened exclusively on this project's [GitHub Issues](https://github.com/Suz41/Fishbowl/issues).
-- **Vibe-Coded Architecture:** This project was developed utilizing a vibe-coding methodology with conversational agentic AI coding assistants (Google Antigravity / Gemini models) and tested empirically on physical ARM64 hardware.
+GPLv3, the same as upstream Fishbowl. See [LICENSE.md](LICENSE.md) for the bundled components' licenses. If you share an APK built from this repository, the GPL requires you to make the matching source available.
 
-### Security, Transparency & Voluntary Usage
-- **Complete Open Transparency:** Every line of application code, build script, packaging routine, and CI workflow is published openly in this repository. There are no obfuscated blobs, no closed-source analytics SDKs, and zero telemetry endpoints.
-- **Open to Auditing & Inspection:** We recognize that because this project is vibe-coded, users may naturally have security or stability questions. Anyone is freely welcome and actively encouraged to inspect the source code, decompile the APK, monitor background sockets, or test network traffic in a sandbox or isolated network environment.
-- **Voluntary Exploration:** Nobody is forced, pressured, or obligated to download or install Fishbowl. It is provided freely for enthusiasts and community members who wish to explore, test, or run self-hosted media streaming on Android hardware.
-- **Independent Self-Build Verification:** You do not have to rely on pre-compiled release artifacts. Full build commands and Gradle configuration files are maintained in the repository, enabling anyone to compile their own release APK directly from clean source via `./gradlew assembleRelease`.
-- **Hardware & Thermal Expectations:** Running a multi-threaded media server on mobile SoC architectures naturally differs from running on active-cooled x86 servers. Extended software transcoding tasks generate heat and battery drain. Users are encouraged to prioritize Direct Play configurations and keep host devices properly ventilated on stable power.
-- **"As-Is" Hobbyist Basis:** Distributed under the terms of the GNU GPLv3 without warranties or SLAs. It is built as a community exploration project to prove what mobile hardware can do.
-
-### Licenses & Upstream
-- **Fishbowl:** Licensed under the [GNU General Public License v3.0 (GPLv3)](LICENSE.md).
-- **Jellyfin Core:** [Jellyfin Project](https://jellyfin.org) (GPLv3).
-- **Packaging Foundation:** Built upon the [Termux](https://github.com/termux/termux-app) open-source container architecture.
+Original project © [Suz41](https://github.com/Suz41) and Fishbowl contributors. Termux, Jellyfin and .NET belong to their respective authors.
