@@ -99,19 +99,15 @@ export JAVA_HOME=~/Android/jdk17 ANDROID_HOME=~/Android/sdk
 
 `tools/build-apk.sh` uses `~/Android/jdk17` and `~/Android/sdk` by default. Set `JAVA_HOME` and `ANDROID_HOME` to use other locations.
 
-### 2. Get the code and the baseline runtime
-
-The Jellyfin/.NET/FFmpeg runtime is too large for git. The builder starts from the runtime inside the official Fishbowl v1.4.6 APK and upgrades it:
+### 2. Get the code
 
 ```bash
 mkdir -p ~/OldFish && cd ~/OldFish
 git clone https://github.com/ankitsagwekar/OldFish.git Fishbowl
-mkdir baseline && cd baseline
-curl -LO https://github.com/Suz41/Fishbowl/releases/download/v1.4.6/Fishbowl-v1.4.6-release-universal.apk
-unzip -q Fishbowl-v1.4.6-release-universal.apk 'assets/jellyfin-bootstrap*' -d apk
-cat apk/assets/jellyfin-bootstrap.tar.gz.part_* > jellyfin-bootstrap-v1.4.6.tar.gz
+gh auth login
 ```
-The APK's SHA-256 should be `d9f9af398d988afbf6483e8196f0226b8b90cf0c7557b566537bf20d05e8a930`.
+
+The Jellyfin/.NET/FFmpeg runtime is too large for git, so each build starts from the runtime inside the **APK on this repo's latest GitHub release** and upgrades it. The script downloads that APK for you with the GitHub CLI ([`gh`](https://cli.github.com)), which needs to be logged in because the repo is private. You don't need anything from the original Fishbowl project.
 
 ### 3. Build
 
@@ -121,10 +117,13 @@ tools/build-apk.sh
 ```
 
 The script takes about 3 minutes on the first run. It:
-1. Pulls the newest Termux Android builds of `jellyfin-server`, `jellyfin-ffmpeg`, `.NET 10` and their dependencies, and checks every download's SHA-256.
-2. Removes unused parts of the runtime, fixes broken symlinks, and checks that every native library resolves.
-3. Writes the runtime into `app/src/main/assets/` and the bundled versions into `runtime.properties`.
-4. Runs `./gradlew assembleRelease`.
+1. Downloads the APK from the latest OldFish release and extracts its runtime as the starting point. This is cached in `build/baseline/`.
+2. Pulls the newest Termux Android builds of `jellyfin-server`, `jellyfin-ffmpeg`, `.NET 10` and their dependencies, and checks every download's SHA-256.
+3. Removes unused parts of the runtime, fixes broken symlinks, and checks that every native library resolves.
+4. Writes the runtime into `app/src/main/assets/` and the bundled versions into `runtime.properties`.
+5. Runs `./gradlew assembleRelease`.
+
+To start from something else, pass it as the first argument: a release tag (`tools/build-apk.sh v1.4.8`), a local `.apk`, or an extracted `.tar.gz` payload.
 
 The output is `app/build/outputs/apk/release/Fishbowl-v<version>-release-universal.apk`. A summary of what changed is in `build/runtime/payload-manifest.txt`.
 
@@ -133,7 +132,11 @@ The output is `app/build/outputs/apk/release/Fishbowl-v<version>-release-univers
 When Termux publishes newer Jellyfin, FFmpeg or .NET builds:
 1. Bump `versionCode` (it must increase) and `versionName` in `app/build.gradle`.
 2. Run `tools/build-apk.sh` again.
-3. Commit the updated `runtime.properties`.
+3. Commit and push, including the updated `runtime.properties`.
+4. Publish a GitHub release with the new APK attached. That APK becomes the starting point for the next build:
+   ```bash
+   gh release create vX.Y.Z app/build/outputs/apk/release/Fishbowl-vX.Y.Z-release-universal.apk --title "OldFish vX.Y.Z" --notes "..."
+   ```
 
 See **[UPGRADING.md](UPGRADING.md)** for builder options (`--upgrade-all`, `--extra`, `--keep`, `--no-slim`), the .NET version policy, and what was deliberately left unchanged. In short: `.NET 10.x` patches are worth taking, `.NET 11` isn't until Jellyfin targets it, and `targetSdkVersion` must stay at 28.
 

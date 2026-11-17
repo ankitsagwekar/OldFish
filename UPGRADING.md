@@ -13,7 +13,7 @@ tools/build-apk.sh
 
 This does the following:
 
-1. Unpacks the baseline payload (default `../baseline/jellyfin-bootstrap-v1.4.6.tar.gz`).
+1. Downloads the APK from this repo's latest GitHub release (through `gh`, using the `origin` remote) and extracts its runtime as the baseline. Pass a tag, `.apk` or `.tar.gz` as the first argument to use something else.
 2. Reads the current Termux apt index and installs the newest builds of `jellyfin-server`,
    `jellyfin-ffmpeg`, `dotnet-host`, `dotnet-runtime-10.0`, `aspnetcore-runtime-10.0`,
    `libskiasharp` and `libesqlite3`, plus every library they depend on (SHA256-checked).
@@ -35,10 +35,10 @@ already used these packages.
 
 - Bump `versionCode`/`versionName` in `app/build.gradle`. The `versionCode` must go up, or the APK
   won't install over the old one.
-- To start from your last build instead of v1.4.6, run
-  `tools/build-apk.sh build/runtime/jellyfin-bootstrap.tar.gz`. Copy that file somewhere else
-  first, because the next run overwrites it.
-- Options for `build_payload.py` (passed through `build-apk.sh`):
+- After building, publish the APK as a GitHub release (`gh release create vX.Y.Z <apk>`). The next
+  build starts from that release automatically.
+- Options for `build_payload.py` go after the baseline argument, for example
+  `tools/build-apk.sh latest --upgrade-all`:
   - `--upgrade-all`: also refresh every other Termux package in the payload.
   - `--extra pkg ...`: add packages.
   - `--keep pkg ...`: don't remove one of the default-removed packages.
@@ -78,6 +78,4 @@ back up first: Dashboard → Backups, or copy `files/home/.local/share/jellyfin`
 
 - `targetSdkVersion 28`: keep it. Android 10+ blocks executing binaries from app data for
   apps targeting API 29 or higher (W^X), and running `dotnet`/`ffmpeg` from `files/usr` depends on this.
-- CI (`.github/workflows/release.yml`) still builds without a payload. With the new guard it
-  will now fail loudly. To build in CI, host the baseline tarball (for example as a release
-  asset) and run `tools/build-apk.sh` there.
+- There is no release workflow. `release.yml` was removed because GitHub Actions can't get the baseline runtime. Releases are built locally with `tools/build-apk.sh` and uploaded with `gh release create`. `build.yml` still runs a payload-less debug build on each push to check that the code compiles.

@@ -402,7 +402,10 @@ def main():
 
     jf_v = want["jellyfin-server"]["Version"].split("-")[0]
     ff_v = detect_ffmpeg_version(stage) or want["jellyfin-ffmpeg"]["Version"]
-    payload_id = f"jf{want['jellyfin-server']['Version']}_ff{want['jellyfin-ffmpeg']['Version']}_dn{dotnet_v}"
+    # Short hash of every installed package version: any change (even a library-only update)
+    # gives a new id, which makes the app re-extract the runtime after an APK update.
+    pkg_digest = hashlib.sha256("\n".join(f"{k}={status[k].get('Version')}" for k in sorted(status)).encode()).hexdigest()[:8]
+    payload_id = f"jf{want['jellyfin-server']['Version']}_ff{want['jellyfin-ffmpeg']['Version']}_dn{dotnet_v}_{pkg_digest}"
     (stage / "etc").mkdir(exist_ok=True)
     (stage / "etc/fishbowl-runtime.properties").write_text(
         f"payloadId={payload_id}\njellyfin={jf_v}\nffmpeg={ff_v}\ndotnet={dotnet_v}\naspnetcore={aspnet_v}\n")
